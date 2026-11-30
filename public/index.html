@@ -190,13 +190,21 @@
             <strong id="stat-perdido" class="lead-stat-value">0</strong>
           </div>
         </div>
-        <div class="panel table-panel">
+        <section id="lead-folders-view" aria-labelledby="lead-folders-title">
+          <h3 id="lead-folders-title" tabindex="-1">Carpetas de leads</h3>
+          <div id="lead-folders" class="lead-folders"></div>
+        </section>
+        <div id="lead-list-view" class="panel table-panel" hidden>
+          <div class="folder-list-heading">
+            <button id="back-to-folders" class="button-secondary" type="button">Volver a carpetas</button>
+            <h3 id="active-folder-title" tabindex="-1"></h3>
+          </div>
           <div class="lead-filters" aria-label="Filtros de leads">
             <label class="filter-field filter-search">
               <span>Buscar</span>
               <input id="lead-search" type="search" placeholder="Nombre o email" autocomplete="off">
             </label>
-            <label class="filter-field">
+            <label id="instrument-filter-field" class="filter-field">
               <span>Instrumento</span>
               <select id="instrument-filter">
                 <option value="">Todos los instrumentos</option>
@@ -208,10 +216,32 @@
                 <option value="">Todos los estados</option>
               </select>
             </label>
+            <label class="filter-field">
+              <span>Edad</span>
+              <select id="age-filter">
+                <option value="">Todas las edades</option>
+                <option value="6:36">6–35 meses</option>
+                <option value="36:60">3–4 años</option>
+                <option value="60:84">5–6 años</option>
+                <option value="84:120">7–9 años</option>
+                <option value="120:156">10–12 años</option>
+                <option value="156:192">13–15 años</option>
+                <option value="192:216">16–17 años</option>
+                <option value="216:">Adultos (18+)</option>
+                <option value="unknown">Sin edad</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Nivel</span>
+              <select id="level-filter">
+                <option value="">Todos los niveles</option>
+              </select>
+            </label>
           </div>
           <div class="filter-summary" aria-live="polite">
             <span>Leads visibles</span>
             <strong id="visible-lead-count">0</strong>
+            <button id="clear-filters-button" class="button-text" type="button" hidden>Limpiar filtros</button>
           </div>
           <div class="table-scroll">
             <table>
@@ -239,8 +269,8 @@
             <h3>Aún no hay leads</h3>
             <p>Cuando añadas un contacto, aparecerá aquí.</p>
           </div>
-          <p id="list-message" class="list-message" role="status" aria-live="polite"></p>
         </div>
+        <p id="list-message" class="list-message" role="status" aria-live="polite"></p>
       </section>
 
       <footer hidden>Hecho para acompañar cada nuevo comienzo musical.</footer>

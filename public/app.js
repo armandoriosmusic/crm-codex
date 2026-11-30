@@ -27,6 +27,17 @@ const cancelEditButton = document.querySelector('#cancel-edit-button');
 const leadSearchInput = document.querySelector('#lead-search');
 const instrumentFilter = document.querySelector('#instrument-filter');
 const statusFilter = document.querySelector('#status-filter');
+const ageFilter = document.querySelector('#age-filter');
+const levelFilter = document.querySelector('#level-filter');
+const clearFiltersButton = document.querySelector('#clear-filters-button');
+const leadFilters = [leadSearchInput, instrumentFilter, statusFilter, ageFilter, levelFilter];
+const foldersView = document.querySelector('#lead-folders-view');
+const foldersGrid = document.querySelector('#lead-folders');
+const foldersTitle = document.querySelector('#lead-folders-title');
+const leadListView = document.querySelector('#lead-list-view');
+const activeFolderTitle = document.querySelector('#active-folder-title');
+const backToFolders = document.querySelector('#back-to-folders');
+const instrumentFilterField = document.querySelector('#instrument-filter-field');
 const visibleLeadCount = document.querySelector('#visible-lead-count');
 const exportButton = document.querySelector('#export-button');
 const gmailSyncButton = document.querySelector('#gmail-sync-button');
@@ -51,6 +62,7 @@ const leadStatValues = {
 let editingLeadId = null;
 let legacyAssignee = '';
 let allLeads = [];
+let activeFolder = null;
 let availabilitySummaryDraft = emptyAvailabilitySummary();
 let familyChanged = false;
 
@@ -334,17 +346,33 @@ function cancelEditing() {
   formMessage.classList.remove('error', 'success');
 }
 
+function matchesAgeFilter(lead, range) {
+  if (!range) return true;
+  const hasAge = Number.isFinite(lead.edad) && lead.edad >= 0;
+  if (range === 'unknown') return !hasAge;
+  if (!hasAge) return false;
+
+  const ageInMonths = lead.edadUnidad === 'meses' ? lead.edad : lead.edad * 12;
+  const [min, max] = range.split(':');
+  return ageInMonths >= Number(min) && (!max || ageInMonths < Number(max));
+}
+
 function filterLeads() {
   const search = leadSearchInput.value.trim().toLocaleLowerCase('es');
   const instrument = instrumentFilter.value;
   const status = statusFilter.value;
+  const age = ageFilter.value;
+  const level = levelFilter.value;
+  clearFiltersButton.hidden = !leadFilters.some((input) => input.value.trim());
 
   return allLeads.filter((lead) => {
+    if (activeFolder?.kind === 'instrument' && (lead.instrumento || '') !== activeFolder.instrument) return false;
     const matchesSearch = !search
       || [lead.nombre, lead.email].some((value) => (value || '').toLocaleLowerCase('es').includes(search));
     const matchesInstrument = !instrument || lead.instrumento === instrument;
     const matchesStatus = !status || (lead.estado || 'No contesta') === status;
-    return matchesSearch && matchesInstrument && matchesStatus;
+    const matchesLevel = !level || lead.nivel === level;
+    return matchesSearch && matchesInstrument && matchesStatus && matchesLevel && matchesAgeFilter(lead, age);
   }).sort((firstLead, secondLead) => {
     const firstDate = Date.parse(firstLead.ultimoContactoEn || firstLead.creadoEn || '');
     const secondDate = Date.parse(secondLead.ultimoContactoEn || secondLead.creadoEn || '');
@@ -356,6 +384,66 @@ function filterLeads() {
     if (Number.isNaN(secondDate)) return -1;
     return secondDate - firstDate;
   });
+}
+
+const folderIcons = {
+  'musica-para-bebes-desde-6-meses': '👶',
+  'musica-y-movimiento-3-y-4-anos': '🤸',
+  'expresion-y-educacion-musical-5-y-6-anos': '🎶',
+  piano: '🎹',
+  canto: '🎤',
+  violin: '🎻',
+  guitarra: '🎸',
+  percusion: '🥁',
+};
+
+function renderFolders() {
+  const counts = new Map();
+  for (const lead of allLeads) {
+    const instrument = lead.instrumento || '';
+    counts.set(instrument, (counts.get(instrument) || 0) + 1);
+  }
+  const folders = [{ kind: 'all', title: 'Todos los leads', count: allLeads.length }];
+  const configuredInstruments = Array.from(instrumentFilter.options, (option) => option.value).filter(Boolean);
+  const instruments = [...new Set([...configuredInstruments, ...counts.keys()])]
+    .filter(Boolean).sort((a, b) => a.localeCompare(b, 'es'));
+  if (counts.has('')) instruments.push('');
+  for (const instrument of instruments) {
+    folders.push({ kind: 'instrument', instrument, title: instrument || 'Sin instrumento', count: counts.get(instrument) ?? 0 });
+  }
+  foldersGrid.replaceChildren(...folders.map((folder) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'lead-folder';
+    const icon = document.createElement('span');
+    icon.className = 'lead-folder-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = folder.kind === 'all' ? '🗂️' : (folderIcons[slugify(folder.instrument)] || '📁');
+    const title = document.createElement('strong');
+    title.textContent = folder.title;
+    const count = document.createElement('span');
+    count.textContent = `${folder.count} ${folder.count === 1 ? 'lead' : 'leads'}`;
+    button.append(icon, title, count);
+    button.addEventListener('click', () => openFolder(folder));
+    return button;
+  }));
+}
+
+function openFolder(folder) {
+  activeFolder = folder;
+  for (const filter of leadFilters) filter.value = '';
+  foldersView.hidden = true;
+  leadListView.hidden = false;
+  instrumentFilterField.hidden = folder.kind !== 'all';
+  activeFolderTitle.textContent = folder.title;
+  renderLeads(filterLeads());
+  activeFolderTitle.focus();
+}
+
+function showFolders() {
+  activeFolder = null;
+  leadListView.hidden = true;
+  foldersView.hidden = false;
 }
 
 function updateLeadStats() {
@@ -385,10 +473,11 @@ function renderLeads(leads) {
   tableBody.replaceChildren();
   visibleLeadCount.textContent = String(leads.length);
   emptyState.hidden = leads.length > 0;
-  emptyState.querySelector('h3').textContent = allLeads.length && !leads.length ? 'No hay coincidencias' : 'Aún no hay leads';
-  emptyState.querySelector('p').textContent = allLeads.length && !leads.length
+  const hasFilters = leadFilters.some((input) => input.value.trim());
+  emptyState.querySelector('h3').textContent = hasFilters ? 'No hay coincidencias' : 'Aún no hay leads';
+  emptyState.querySelector('p').textContent = hasFilters
     ? 'Prueba a cambiar o limpiar los filtros.'
-    : 'Cuando añadas un contacto, aparecerá aquí.';
+    : 'Cuando haya contactos en esta vista, aparecerán aquí.';
 
   for (const lead of leads) {
     const row = document.createElement('tr');
@@ -484,14 +573,21 @@ async function loadOptions() {
 
       statusFilter.append(option.cloneNode(true));
     }
-    for (const [input, values] of [[instrumentoInput, options.instrumentos], [nivelInput, options.niveles]]) {
+    for (const [input, filter, values] of [
+      [instrumentoInput, instrumentFilter, options.instrumentos],
+      [nivelInput, levelFilter, options.niveles],
+    ]) {
+      const selectedFilter = filter.value;
+      input.options.length = 1;
+      filter.options.length = 1;
       for (const value of values || []) {
         const option = document.createElement('option');
         option.value = value;
         option.textContent = value;
         input.append(option);
-        if (input === instrumentoInput) instrumentFilter.append(option.cloneNode(true));
+        filter.append(option.cloneNode(true));
       }
+      filter.value = values?.includes(selectedFilter) ? selectedFilter : '';
     }
   } catch (error) {
     formMessage.textContent = error.message || 'No se pudieron cargar las opciones.';
@@ -508,7 +604,9 @@ async function loadLeads() {
     const response = await fetch('/leads');
     if (!response.ok) throw new Error('No se pudo cargar la lista de leads.');
     allLeads = await response.json();
-    renderLeads(filterLeads());
+    renderFolders();
+    if (activeFolder) renderLeads(filterLeads());
+    else updateLeadStats();
   } catch (error) {
     listMessage.textContent = error.message || 'No se pudo conectar con el servidor.';
     listMessage.classList.add('error');
@@ -586,12 +684,23 @@ exportButton.addEventListener('click', () => {
 logoutButton.addEventListener('click', async () => {
   await fetch('/logout', { method: 'POST', credentials: 'same-origin' });
   allLeads = [];
+  showFolders();
   showLogin('Sesión cerrada.');
 });
 cancelEditButton.addEventListener('click', cancelEditing);
+backToFolders.addEventListener('click', () => {
+  showFolders();
+  foldersTitle.focus();
+});
 leadSearchInput.addEventListener('input', () => renderLeads(filterLeads()));
-instrumentFilter.addEventListener('change', () => renderLeads(filterLeads()));
-statusFilter.addEventListener('change', () => renderLeads(filterLeads()));
+for (const filter of [instrumentFilter, statusFilter, ageFilter, levelFilter]) {
+  filter.addEventListener('change', () => renderLeads(filterLeads()));
+}
+clearFiltersButton.addEventListener('click', () => {
+  for (const filter of leadFilters) filter.value = '';
+  renderLeads(filterLeads());
+  leadSearchInput.focus();
+});
 
 loginForm.addEventListener('submit', async (event) => {
   event.preventDefault();
