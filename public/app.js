@@ -346,6 +346,14 @@ function cancelEditing() {
   formMessage.classList.remove('error', 'success');
 }
 
+function phoneSearchKey(value) {
+  const compact = (value || '').replace(/[\s\p{Cf}().-]/gu, '');
+  const international = compact.replace(/^00(?=[1-9])/, '+');
+  const spanish = international.match(/^(?:\+34)?([0-9]{9})$/);
+  if (spanish) return spanish[1];
+  return /^\+[1-9][0-9]{6,14}$/.test(international) ? international : '';
+}
+
 function matchesAgeFilter(lead, range) {
   if (!range) return true;
   const hasAge = Number.isFinite(lead.edad) && lead.edad >= 0;
@@ -359,6 +367,7 @@ function matchesAgeFilter(lead, range) {
 
 function filterLeads() {
   const search = leadSearchInput.value.trim().toLocaleLowerCase('es');
+  const searchedPhone = phoneSearchKey(search);
   const instrument = instrumentFilter.value;
   const status = statusFilter.value;
   const age = ageFilter.value;
@@ -368,7 +377,8 @@ function filterLeads() {
   return allLeads.filter((lead) => {
     if (activeFolder?.kind === 'instrument' && (lead.instrumento || '') !== activeFolder.instrument) return false;
     const matchesSearch = !search
-      || [lead.nombre, lead.email].some((value) => (value || '').toLocaleLowerCase('es').includes(search));
+      || [lead.nombre, lead.email].some((value) => (value || '').toLocaleLowerCase('es').includes(search))
+      || (searchedPhone && phoneSearchKey(lead.telefono) === searchedPhone);
     const matchesInstrument = !instrument || lead.instrumento === instrument;
     const matchesStatus = !status || (lead.estado || 'No contesta') === status;
     const matchesLevel = !level || lead.nivel === level;
