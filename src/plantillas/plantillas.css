@@ -4,10 +4,11 @@
 .templates-nav a { padding: 8px 12px; border-radius: 8px; color: var(--green-dark); font-size: 13px; font-weight: 700; text-decoration: none; }
 .templates-nav a[aria-current="page"] { background: var(--green-pale); }
 .template-channels { margin: 22px 0 16px; }
+.template-scenarios { margin: 0 0 16px; }
 .template-options { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
-.template-options .field { flex: 0 1 190px; }
+.template-options .field { flex: 0 1 260px; min-width: 0; }
 .template-options .field[hidden] { display: none; }
-.template-channels button[aria-pressed="true"] { background: var(--green-dark); border-color: var(--green-dark); color: white; }
+.template-channels button[aria-pressed="true"], .template-scenarios button[aria-pressed="true"] { background: var(--green-dark); border-color: var(--green-dark); color: white; }
 .template-card { padding: clamp(16px, 3vw, 26px); }
 .template-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
 .template-card .field { margin-top: 12px; }

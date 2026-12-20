@@ -24,10 +24,11 @@
       <h1 id="templates-title">Plantillas</h1>
       <div class="template-options">
         <label class="field">
-          <span>Instrumento</span>
+          <span>Actividad</span>
           <select id="template-instrument">
             <option value="guitarra">Guitarra</option>
             <option value="piano">Piano</option>
+            <option value="bebes">Música para bebés · 6 a 36 meses</option>
           </select>
         </label>
         <label class="field" id="template-demo-user-row" hidden>
@@ -43,10 +44,13 @@
         <button type="button" class="button-secondary" data-channel="email" aria-pressed="true">Emails</button>
         <button type="button" class="button-secondary" data-channel="llamada" aria-pressed="false">Guiones de llamada</button>
       </nav>
+      <div class="template-scenarios">
+        <button type="button" class="button-secondary" id="missed-call-template" aria-pressed="false">No contestó a la llamada</button>
+      </div>
       <article class="panel template-card" aria-labelledby="template-title">
         <div class="template-heading">
           <div>
-            <p class="eyebrow">PRIMER CONTACTO · PROPUESTA DE CLASE DE PRUEBA</p>
+            <p class="eyebrow" id="template-scenario-label">PRIMER CONTACTO · PROPUESTA DE CLASE DE PRUEBA</p>
             <h2 id="template-title">Guitarra de iniciación · Adultos</h2>
           </div>
           <button type="button" id="copy-template" class="button-primary" disabled>Copiar email</button>

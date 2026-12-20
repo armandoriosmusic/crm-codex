@@ -4,6 +4,9 @@
 
 - Nuevo acceso a **Plantillas** en el CRM, con WhatsApp, email y guion de llamada para Guitarra y Piano de iniciación. El nombre del remitente se completa desde la sesión y el texto se puede adaptar y copiar.
 - Los asuntos de email usan el formato `Info [actividad] - El Cañaveral`. Las plantillas proponen una sesión concreta y explican que el importe de la prueba se descuenta del pago de la matrícula al inscribirse.
+- Añadidas las plantillas de **Música para bebés (6 a 36 meses)** con invitación a una prueba el miércoles a las 16:30 y fecha editable.
+- Añadido **No contestó a la llamada**, reutilizable en WhatsApp y email para la actividad seleccionada.
+- La firma de los emails conserva el enlace a la web para Humberto. Los emails de Armando dejan el enlace a su firma de Gmail.
 
 ## 2026-12-09
 

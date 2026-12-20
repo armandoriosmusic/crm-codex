@@ -54,8 +54,9 @@ CERRAR
 };
 
 const instruments = {
-  guitarra: { title: 'Guitarra de iniciación · Adultos', channels: guitarTemplates },
+  guitarra: { activity: 'Guitarra de iniciación', title: 'Guitarra de iniciación · Adultos', channels: guitarTemplates },
   piano: {
+    activity: 'Piano de iniciación',
     title: 'Piano de iniciación',
     channels: {
       email: {
@@ -95,7 +96,78 @@ CERRAR
       },
     },
   },
+  bebes: {
+    activity: 'Música para bebés',
+    title: 'Música para bebés · 6 a 36 meses',
+    channels: {
+      email: {
+        subject: 'Info Música para bebés - El Cañaveral',
+        body: `Hola [Nombre],
+
+Soy [Remitente], de la escuela Música de los Ríos en El Cañaveral. Gracias por ponerte en contacto a través del formulario de nuestra web pidiendo información sobre las clases de Música para bebés, dirigidas a peques de 6 a 36 meses.
+
+En las sesiones, los bebés se familiarizan con la música escuchando melodías y ritmos variados, jugando y moviéndose a su ritmo. Los sonidos, las pausas y los gestos dejan espacio para que cada peque escuche, explore y responda a su manera.
+
+Cada sesión dura 45 minutos y el bebé viene acompañado de un adulto de referencia. El adulto también participa en el juego y el movimiento, de modo que ambos compartís un rato de música juntos.
+
+Os propongo venir a una clase de prueba el miércoles [día del mes] a las 16:30. Así podréis ver cómo funciona y disfrutar de la clase.
+
+Solo necesitaré que me confirméis que venís para poder reservaros una plaza para la prueba, ya que las plazas son limitadas.
+
+Si tienes alguna pregunta, estaré encantado de ayudarte.
+
+Un saludo,
+[Remitente]
+https://musicadelosrios.com`,
+      },
+      whatsapp: {
+        body: `Hola, [Nombre]. Soy [Remitente], de Música de los Ríos en El Cañaveral. Gracias por preguntar por Música para bebés 😊
+
+Las clases son para peques de 6 a 36 meses. Son 45 minutos de melodías, ritmos, juego y movimiento. Cada bebé viene con un adulto que participa y disfruta de la música con él.
+
+Os propongo venir a una clase de prueba el miércoles [día del mes] de [mes] a las 16:30. ¿Me confirmas si podéis venir?
+
+Un saludo,
+[Remitente]
+https://musicadelosrios.com`,
+      },
+      llamada: {
+        body: `ABRIR LA LLAMADA
+Hola, [Nombre], soy [Remitente], de Música de los Ríos en El Cañaveral. Te llamo por tu consulta sobre Música para bebés. ¿Te viene bien hablar un momento?
+
+PREGUNTAR
+¿Cuántos meses tiene el peque? ¿Habéis probado alguna actividad musical juntos?
+
+EXPLICAR LA CLASE
+Las sesiones son para bebés de 6 a 36 meses. Duran 45 minutos y el peque viene con un adulto de referencia que participa con él. Compartimos melodías, ritmos, juego y movimiento para que cada bebé explore y responda a su ritmo.
+
+PROPONER LA PRUEBA
+Os propongo venir el miércoles [día del mes] de [mes] a las 16:30. ¿Podéis venir a esa sesión?
+
+CERRAR
+Si confirma, repite el día y la hora. Si necesita pensarlo, aclara sus dudas y acordad cuándo os dará una respuesta sobre esa sesión.`,
+      },
+    },
+  },
 };
+
+function missedCallTemplate(instrument, channel) {
+  return {
+    ...guitarTemplates[channel],
+    subject: channel === 'email' ? instrument.channels.email.subject : undefined,
+    body: `Hola [Nombre],
+
+Soy [Remitente], de la escuela Música de los Ríos en El Cañaveral.
+
+He intentado llamarte porque recibimos tu consulta sobre ${instrument.activity}.
+
+¿Cuándo te vendría mejor que te llamara?
+
+Un saludo,
+[Remitente]
+https://musicadelosrios.com`,
+  };
+}
 
 const channels = [...document.querySelectorAll('[data-channel]')];
 const instrumentInput = document.querySelector('#template-instrument');
@@ -106,23 +178,40 @@ const subjectInput = document.querySelector('#template-subject');
 const bodyInput = document.querySelector('#template-body');
 const copyButton = document.querySelector('#copy-template');
 const statusMessage = document.querySelector('#template-status');
+const missedCallButton = document.querySelector('#missed-call-template');
+const scenarioLabel = document.querySelector('#template-scenario-label');
 const drafts = new Map();
 let activeChannel = 'email';
 let activeInstrument = instrumentInput.value;
 let sessionUser;
+let missedCall = false;
 
 function draftKey() {
-  return JSON.stringify([sessionUser?.username, activeInstrument, activeChannel]);
+  return JSON.stringify([sessionUser?.username, activeInstrument, activeChannel, missedCall]);
 }
 
 function saveDraft() {
   if (sessionUser) drafts.set(draftKey(), { subject: subjectInput.value, body: bodyInput.value });
 }
 
+function formatTemplateBody(body, channel, user) {
+  const signedBody = body.replaceAll('[Remitente]', () => user?.displayName || '[Remitente]');
+  if (channel !== 'email') return signedBody;
+
+  const footer = '\nhttps://musicadelosrios.com';
+  const hasFooter = signedBody.endsWith(footer);
+  if (user?.username === 'armando' && hasFooter) return signedBody.slice(0, -footer.length);
+  if (user?.username === 'humberto' && !hasFooter) return signedBody + footer;
+  return signedBody;
+}
+
 function showTemplate(channel) {
   activeChannel = channel;
   const instrument = instruments[activeInstrument];
-  const template = { ...guitarTemplates[channel], ...instrument.channels[channel] };
+  const template = missedCall ? missedCallTemplate(instrument, channel)
+    : { ...guitarTemplates[channel], ...instrument.channels[channel] };
+  missedCallButton.setAttribute('aria-pressed', String(missedCall));
+  scenarioLabel.textContent = missedCall ? 'NO CONTESTÓ A LA LLAMADA' : 'PRIMER CONTACTO · PROPUESTA DE CLASE DE PRUEBA';
   document.querySelector('#template-title').textContent = instrument.title;
   for (const button of channels) {
     button.setAttribute('aria-pressed', String(button.dataset.channel === channel));
@@ -130,7 +219,7 @@ function showTemplate(channel) {
   subjectRow.hidden = !template.subject;
   const draft = drafts.get(draftKey());
   subjectInput.value = draft?.subject ?? template.subject ?? '';
-  bodyInput.value = draft?.body ?? template.body.replaceAll('[Remitente]', () => sessionUser?.displayName || '[Remitente]');
+  bodyInput.value = draft?.body ?? formatTemplateBody(template.body, channel, sessionUser);
   copyButton.textContent = template.copy;
   document.querySelector('#template-body-label').textContent = template.label;
   statusMessage.textContent = '';
@@ -141,9 +230,16 @@ for (const button of channels) {
   button.addEventListener('click', () => {
     if (button.dataset.channel === activeChannel) return;
     saveDraft();
+    if (button.dataset.channel === 'llamada') missedCall = false;
     showTemplate(button.dataset.channel);
   });
 }
+
+missedCallButton.addEventListener('click', () => {
+  saveDraft();
+  missedCall = !missedCall;
+  showTemplate(activeChannel === 'llamada' ? 'whatsapp' : activeChannel);
+});
 
 instrumentInput.addEventListener('change', () => {
   saveDraft();
