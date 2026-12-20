@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plantillas · CRM Cañaveral</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/plantillas/plantillas.css">
+  <script src="/plantillas/plantillas.js" defer></script>
+</head>
+<body>
+  <main class="page-shell templates-shell">
+    <header class="topbar templates-header">
+      <a class="brand" href="/" aria-label="Música de los Ríos, inicio del CRM">
+        <span class="brand-mark" aria-hidden="true">♪</span>
+        <span class="brand-name">Música de los Ríos</span>
+      </a>
+      <nav class="templates-nav" aria-label="Navegación del CRM">
+        <a href="/">CRM</a>
+        <a href="/plantillas/" aria-current="page">Plantillas</a>
+      </nav>
+    </header>
+    <section class="intro" aria-labelledby="templates-title">
+      <h1 id="templates-title">Plantillas</h1>
+      <div class="template-options">
+        <label class="field">
+          <span>Instrumento</span>
+          <select id="template-instrument">
+            <option value="guitarra">Guitarra</option>
+            <option value="piano">Piano</option>
+          </select>
+        </label>
+        <label class="field" id="template-demo-user-row" hidden>
+          <span>Simular sesión de</span>
+          <select id="template-demo-user">
+            <option value="armando">Armando</option>
+            <option value="humberto">Humberto</option>
+          </select>
+        </label>
+      </div>
+      <nav class="template-channels" aria-label="Canales de contacto">
+        <button type="button" class="button-secondary" data-channel="whatsapp" aria-pressed="false">WhatsApp</button>
+        <button type="button" class="button-secondary" data-channel="email" aria-pressed="true">Emails</button>
+        <button type="button" class="button-secondary" data-channel="llamada" aria-pressed="false">Guiones de llamada</button>
+      </nav>
+      <article class="panel template-card" aria-labelledby="template-title">
+        <div class="template-heading">
+          <div>
+            <p class="eyebrow">PRIMER CONTACTO · PROPUESTA DE CLASE DE PRUEBA</p>
+            <h2 id="template-title">Guitarra de iniciación · Adultos</h2>
+          </div>
+          <button type="button" id="copy-template" class="button-primary" disabled>Copiar email</button>
+        </div>
+        <label id="template-subject-row" class="field">
+          <span>Asunto</span>
+          <input id="template-subject">
+        </label>
+        <label class="field">
+          <span id="template-body-label">Mensaje para adaptar</span>
+          <textarea id="template-body" rows="11"></textarea>
+        </label>
+        <p id="template-status" class="form-message" role="status"></p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

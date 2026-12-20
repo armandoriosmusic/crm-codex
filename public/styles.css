@@ -122,6 +122,8 @@ h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.45px; }
 .stat-perdido .lead-stat-value { color: #a05248; }
 .button-text { padding: 7px 0 7px 10px; border: 0; background: transparent; color: var(--green); font-family: var(--display-font); font-size: 11px; font-weight: 600; cursor: pointer; }
 .button-text:hover { color: var(--green-dark); }
+.templates-link { white-space: nowrap; text-decoration: none; }
+.templates-link:hover { text-decoration: underline; }
 .button-text span { margin-right: 4px; font-size: 16px; vertical-align: -1px; }
 .table-panel { overflow: hidden; padding: 0 24px; }
 .lead-folders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
@@ -243,6 +245,7 @@ footer { padding: 32px 0 30px; color: #9a9e97; font-size: 11px; text-align: cent
 .leads-actions .button-secondary span { margin-right: 4px; color: var(--green); font-size: 15px; }
 #gmail-message { margin: 0 0 12px; }
 .user-bar { display: flex; align-items: center; gap: 12px; margin-left: auto; color: var(--muted); font-size: 12px; }
+.user-bar[hidden] { display: none; }
 .login-panel { max-width: 520px; margin: clamp(46px, 9vh, 100px) auto 0; padding: 27px 30px 21px; }
 .login-form { display: grid; gap: 15px; }
 .login-form .button-primary { justify-self: start; margin-top: 4px; }

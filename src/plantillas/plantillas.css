@@ -1,0 +1,18 @@
+.templates-shell { max-width: 1000px; }
+.templates-header { justify-content: space-between; gap: 12px; }
+.templates-nav, .template-channels { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.templates-nav a { padding: 8px 12px; border-radius: 8px; color: var(--green-dark); font-size: 13px; font-weight: 700; text-decoration: none; }
+.templates-nav a[aria-current="page"] { background: var(--green-pale); }
+.template-channels { margin: 22px 0 16px; }
+.template-options { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.template-options .field { flex: 0 1 190px; }
+.template-options .field[hidden] { display: none; }
+.template-channels button[aria-pressed="true"] { background: var(--green-dark); border-color: var(--green-dark); color: white; }
+.template-card { padding: clamp(16px, 3vw, 26px); }
+.template-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+.template-card .field { margin-top: 12px; }
+.template-card .field[hidden] { display: none; }
+.template-card textarea { line-height: 1.65; min-height: 255px; }
+@media (max-width: 480px) {
+  .templates-header { height: auto; min-height: 68px; flex-wrap: wrap; padding: 10px 0; }
+}

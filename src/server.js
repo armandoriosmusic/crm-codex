@@ -261,6 +261,14 @@ app.get('/health', (req, res) => {
   }
 });
 
+app.use('/plantillas', requireAuth, (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+}, express.static(path.join(__dirname, 'plantillas'), {
+  index: 'plantillas.html',
+  cacheControl: false,
+}));
+
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.post('/login', (req, res) => {
