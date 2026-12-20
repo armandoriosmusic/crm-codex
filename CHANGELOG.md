@@ -7,6 +7,7 @@
 - Añadidas las plantillas de **Música para bebés (6 a 36 meses)** con invitación a una prueba el miércoles a las 16:30 y fecha editable.
 - Añadido **No contestó a la llamada**, reutilizable en WhatsApp y email para la actividad seleccionada.
 - La firma de los emails conserva el enlace a la web para Humberto. Los emails de Armando dejan el enlace a su firma de Gmail.
+- Añadidas las plantillas de **Música y Movimiento (3–4 años)** con Micaela y una invitación a la clase de prueba del miércoles a las 18:00.
 
 ## 2026-12-09
 

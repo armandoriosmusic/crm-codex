@@ -96,6 +96,58 @@ CERRAR
       },
     },
   },
+  movimiento: {
+    activity: 'Música y Movimiento (3–4 años)',
+    title: 'Música y Movimiento · 3–4 años',
+    channels: {
+      email: {
+        subject: 'Info Música y Movimiento - El Cañaveral',
+        body: `Hola [Nombre],
+
+Soy [Remitente], de la escuela Música de los Ríos en El Cañaveral. Gracias por ponerte en contacto a través del formulario de nuestra web pidiendo información sobre Música y Movimiento, la actividad para peques de 3 y 4 años.
+
+Con nuestra profe Micaela, los peques descubren la música jugando. Cantan, se mueven y exploran sonidos y ritmos con el grupo. La idea es que se lo pasen bien mientras ganan confianza para expresarse y participar.
+
+Al cantar juntos, moverse al ritmo de una canción o jugar con sonidos, también practican la escucha y aprenden a turnarse con sus compañeros. Micaela les anima a participar a su ritmo, así que cada peque puede ir soltándose poco a poco mientras disfruta de la música con el grupo.
+
+A estas edades los peques entran solos a clase. Dentro les acompaña Micaela y comparten la actividad con sus compañeros.
+
+Os propongo venir a una clase de prueba el miércoles [día] a las 18:00 para que vuestro peque pueda probar la actividad con el grupo.
+
+¿Me confirmáis si podéis venir a esa sesión para reservaros una plaza para la prueba?
+
+Un saludo,
+[Remitente]`,
+      },
+      whatsapp: {
+        body: `Hola, [Nombre]. Soy [Remitente], de Música de los Ríos en El Cañaveral. Gracias por preguntar por Música y Movimiento 😊
+
+Es una actividad para peques de 3 y 4 años. Con la profe Micaela cantan, juegan, se mueven y descubren ritmos con sus compañeros. Los peques entran solos a clase y Micaela les acompaña durante la sesión.
+
+Os propongo venir a probar el miércoles [día] a las 18:00. ¿Me confirmáis si podéis venir a esa sesión para reservaros una plaza?
+
+Un saludo,
+[Remitente]
+https://musicadelosrios.com`,
+      },
+      llamada: {
+        body: `ABRIR LA LLAMADA
+Hola, [Nombre], soy [Remitente], de Música de los Ríos en El Cañaveral. Te llamo por tu consulta sobre Música y Movimiento. ¿Te viene bien hablar un momento?
+
+CONOCER AL PEQUE
+¿Tiene tres o cuatro años? ¿Qué le gusta hacer cuando suena música? ¿Ha participado antes en alguna actividad en grupo?
+
+EXPLICAR LA CLASE
+Con Micaela, los peques cantan, juegan, se mueven y exploran sonidos y ritmos con sus compañeros. Entran solos a clase y Micaela les acompaña durante la sesión.
+
+PROPONER LA PRUEBA
+Os propongo venir a una clase de prueba el miércoles [día] a las 18:00. ¿Me confirmáis si podéis venir a esa sesión para reservaros una plaza?
+
+CERRAR
+Si confirma, repite el día y la hora y reserva la plaza. Si necesita pensarlo, acordad cuándo os dará una respuesta sobre esa sesión.`,
+      },
+    },
+  },
   bebes: {
     activity: 'Música para bebés',
     title: 'Música para bebés · 6 a 36 meses',
