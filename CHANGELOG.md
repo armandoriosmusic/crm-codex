@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 2026-12-28
+
+- Selector de **Meses / Años** en la edad del lead y de cada familiar. Las fichas nuevas de **Música para bebés** proponen meses, y al editar se conserva la unidad guardada. El listado y el CSV muestran las edades en meses.
+
 ## 2026-12-20
 
 - Nuevo acceso a **Plantillas** en el CRM, con WhatsApp, email y guion de llamada para Guitarra y Piano de iniciación. El nombre del remitente se completa desde la sesión y el texto se puede adaptar y copiar.

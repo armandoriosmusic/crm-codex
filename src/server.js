@@ -381,9 +381,9 @@ const statements = {
   findLead: db.prepare('SELECT * FROM leads WHERE id = ?'),
   insertLead: db.prepare(`
     INSERT INTO leads
-      (nombre, estado, instrumento, nivel, asignado_a, telefono, email, edad, conversacion, disponibilidad_texto, disponibilidad_resumen, creado_en)
+      (nombre, estado, instrumento, nivel, asignado_a, telefono, email, edad, edad_unidad, conversacion, disponibilidad_texto, disponibilidad_resumen, creado_en)
     VALUES
-      (@nombre, @estado, @instrumento, @nivel, @asignadoA, @telefono, @email, @edad, @conversacion, @disponibilidadTexto, @disponibilidadResumen, @creadoEn)
+      (@nombre, @estado, @instrumento, @nivel, @asignadoA, @telefono, @email, @edad, @edadUnidad, @conversacion, @disponibilidadTexto, @disponibilidadResumen, @creadoEn)
   `),
   updateLead: db.prepare(`
     UPDATE leads SET
@@ -395,6 +395,7 @@ const statements = {
       telefono = @telefono,
       email = @email,
       edad = @edad,
+      edad_unidad = @edadUnidad,
       conversacion = @conversacion,
       disponibilidad_texto = @disponibilidadTexto,
       disponibilidad_resumen = @disponibilidadResumen
@@ -570,8 +571,8 @@ app.get('/leads/export.csv', (req, res) => {
     lead.disponibilidad_texto,
     lead.conversacion,
     lead.creado_en,
-    familiaresStore.list(lead.id).map(({ nombre, edad, instrumento, nivel }) =>
-      ['Familiar: ' + nombre, edad == null ? '' : `${edad} años`, instrumento, nivel].filter(Boolean).join(' · ')
+    familiaresStore.list(lead.id).map(({ nombre, edad, edadUnidad, instrumento, nivel }) =>
+      ['Familiar: ' + nombre, edad == null ? '' : `${edad} ${edadUnidad}`, instrumento, nivel].filter(Boolean).join(' · ')
     ).join('\n'),
   ]);
   const csv = [headers, ...rows]
@@ -646,6 +647,9 @@ app.post('/leads', (req, res) => {
   if (edad !== undefined && (!Number.isInteger(edad) || edad < 0)) {
     return res.status(400).json({ error: 'El campo edad debe ser un número entero igual o mayor que 0.' });
   }
+  if (body.edadUnidad !== undefined && !['años', 'meses'].includes(body.edadUnidad)) {
+    return res.status(400).json({ error: 'La edad debe indicarse en años o meses.' });
+  }
   const familiaresError = familiaresStore.validate(body.familiares);
   if (familiaresError) return res.status(400).json({ error: familiaresError });
 
@@ -660,6 +664,7 @@ app.post('/leads', (req, res) => {
     telefono: telefono?.trim() ?? '',
     email: email?.trim() ?? '',
     edad: edad ?? null,
+    edadUnidad: body.edadUnidad ?? 'años',
     conversacion: conversacion ?? '',
     disponibilidadTexto: normaliseAvailabilityText(disponibilidadTexto),
     disponibilidadResumen: JSON.stringify(normaliseAvailabilitySummary(disponibilidadResumen)),
@@ -705,6 +710,9 @@ function validateLead(body) {
   if (edad !== undefined && edad !== null && (!Number.isInteger(edad) || edad < 0)) {
     return 'El campo edad debe ser un número entero igual o mayor que 0.';
   }
+  if (body.edadUnidad !== undefined && !['años', 'meses'].includes(body.edadUnidad)) {
+    return 'La edad debe indicarse en años o meses.';
+  }
   return null;
 }
 
@@ -729,6 +737,7 @@ app.put('/leads/:id', (req, res) => {
     telefono: req.body.telefono?.trim() ?? '',
     email: req.body.email?.trim() ?? '',
     edad: req.body.edad ?? null,
+    edadUnidad: req.body.edadUnidad ?? existingLead.edad_unidad,
     conversacion: req.body.conversacion?.trim() ?? '',
     disponibilidadTexto: normaliseAvailabilityText(req.body.disponibilidadTexto),
     disponibilidadResumen: JSON.stringify(normaliseAvailabilitySummary(req.body.disponibilidadResumen)),
@@ -796,7 +805,7 @@ async function synchronizeGmail() {
         telefono: lead.telefono || existing.telefono,
         email: lead.email || existing.email,
         edad: lead.edad ?? existing.edad,
-        edadUnidad: lead.edadUnidad || existing.edad_unidad || 'años',
+        edadUnidad: lead.edad == null ? existing.edad_unidad : (lead.edadUnidad || 'años'),
         conversacion: appendFollowUpContactEvent(existing.conversacion, lead),
         gmailMessageId: lead.gmailMessageId,
         contactedAt: lead.receivedAt,

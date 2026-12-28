@@ -4,6 +4,8 @@ const emailInput = document.querySelector('#email');
 const estadoInput = document.querySelector('#estado');
 const instrumentoInput = document.querySelector('#instrumento');
 const nivelInput = document.querySelector('#nivel');
+const ageInput = form.elements.edad;
+const ageUnitInput = form.elements.edadUnidad;
 const assigneeInput = document.querySelector('#asignadoA');
 const legacyAssigneeHint = document.querySelector('#asignacion-anterior');
 const disponibilidadTextoInput = document.querySelector('#disponibilidad-texto');
@@ -72,11 +74,22 @@ function showFamilyEditor(open) {
   familyEditor.disabled = !open;
 }
 
+function defaultAgeUnit(instrument) {
+  return slugify(instrument).startsWith('musica-para-bebes') ? 'meses' : 'años';
+}
+
+function formatAge(age, unit) {
+  if (age == null) return '';
+  if (unit === 'meses') return `${age} ${age === 1 ? 'mes' : 'meses'}`;
+  return `${age} ${age === 1 ? 'año' : 'años'}`;
+}
+
 function addFamilyRow(familiar = {}) {
   const row = familyRowTemplate.content.firstElementChild.cloneNode(true);
   if (familiar.id !== undefined) row.dataset.id = familiar.id;
   const name = row.querySelector('[name="familiarNombre"]');
   const age = row.querySelector('[name="familiarEdad"]');
+  const ageUnit = row.querySelector('[name="familiarEdadUnidad"]');
   const instrument = row.querySelector('[name="familiarInstrumento"]');
   const level = row.querySelector('[name="familiarNivel"]');
   for (const [source, target] of [[instrumentoInput, instrument], [nivelInput, level]]) {
@@ -87,6 +100,16 @@ function addFamilyRow(familiar = {}) {
   name.value = familiar.nombre ?? '';
   age.value = familiar.edad ?? '';
   instrument.value = familiar.instrumento ?? '';
+  ageUnit.value = familiar.edadUnidad ?? (familiar.id === undefined ? defaultAgeUnit(instrument.value) : 'años');
+  instrument.addEventListener('change', () => {
+    if (familiar.id === undefined && !age.value && !ageUnit.dataset.manual) {
+      ageUnit.value = defaultAgeUnit(instrument.value);
+    }
+  });
+  ageUnit.addEventListener('change', () => {
+    ageUnit.dataset.manual = 'true';
+    familyChanged = true;
+  });
   level.value = familiar.nivel ?? '';
   row.querySelector('button').addEventListener('click', () => {
     row.remove();
@@ -117,6 +140,7 @@ function familyPayload() {
       id: row.dataset.id ? Number(row.dataset.id) : undefined,
       nombre: row.querySelector('[name="familiarNombre"]').value.trim(),
       edad: edad === '' ? null : Number(edad),
+      edadUnidad: row.querySelector('[name="familiarEdadUnidad"]').value,
       instrumento: row.querySelector('[name="familiarInstrumento"]').value || null,
       nivel: row.querySelector('[name="familiarNivel"]').value || null,
     };
@@ -125,8 +149,8 @@ function familyPayload() {
 
 function appendFamilySummary(cell, familiares = []) {
   if (!familiares.length) return;
-  const format = ({ nombre, edad, instrumento, nivel }) =>
-    [nombre, edad == null ? '' : `${edad} años`, instrumento, nivel].filter(Boolean).join(' · ');
+  const format = ({ nombre, edad, edadUnidad, instrumento, nivel }) =>
+    [nombre, formatAge(edad, edadUnidad), instrumento, nivel].filter(Boolean).join(' · ');
   const extra = familiares.length - 1;
   const details = document.createElement('details');
   details.className = 'family-summary';
@@ -318,7 +342,8 @@ function startEditing(lead) {
   nivelInput.value = lead.nivel || '';
   setAssignee(lead.asignadoA || '');
   form.elements.telefono.value = lead.telefono || '';
-  form.elements.edad.value = lead.edad ?? '';
+  ageInput.value = lead.edad ?? '';
+  ageUnitInput.value = lead.edadUnidad === 'meses' ? 'meses' : 'años';
   form.elements.conversacion.value = lead.conversacion || '';
   disponibilidadTextoInput.value = lead.disponibilidadTexto || '';
   availabilitySummaryDraft = lead.disponibilidadResumen || emptyAvailabilitySummary();
@@ -335,6 +360,7 @@ function startEditing(lead) {
 function cancelEditing() {
   editingLeadId = null;
   form.reset();
+  delete ageUnitInput.dataset.manual;
   setAssignee();
   formTitle.textContent = 'Añadir un lead';
   submitButton.innerHTML = 'Guardar lead <span aria-hidden="true">↗</span>';
@@ -524,9 +550,7 @@ function renderLeads(leads) {
     addAvailabilityCell(row, lead);
     addCell(row, lead.asignadoA || '—', 'Asignado a');
     addCell(row, lead.telefono || '—', 'Teléfono');
-    addCell(row, lead.edad === null || lead.edad === undefined
-      ? '—'
-      : `${lead.edad}${lead.edadUnidad === 'meses' ? ' meses' : ''}`, 'Edad');
+    addCell(row, formatAge(lead.edad, lead.edadUnidad) || '—', 'Edad');
     addCell(row, latestConversationEntry(lead.conversacion, lead.instrumento), 'Última actividad');
 
     const date = lead.creadoEn ? new Date(lead.creadoEn) : null;
@@ -644,7 +668,8 @@ form.addEventListener('submit', async (event) => {
         nivel: nivelInput.value || undefined,
         asignadoA: assigneeInput.value || legacyAssignee,
         telefono: form.elements.telefono.value.trim(),
-        edad: form.elements.edad.value === '' ? undefined : Number(form.elements.edad.value),
+        edad: ageInput.value === '' ? undefined : Number(ageInput.value),
+        edadUnidad: ageUnitInput.value,
         conversacion: form.elements.conversacion.value.trim(),
         disponibilidadTexto: disponibilidadTextoInput.value.trim(),
         disponibilidadResumen: availabilitySummaryDraft,
@@ -670,6 +695,12 @@ form.addEventListener('submit', async (event) => {
 });
 
 refreshButton.addEventListener('click', loadLeads);
+instrumentoInput.addEventListener('change', () => {
+  if (editingLeadId === null && !ageInput.value && !ageUnitInput.dataset.manual) {
+    ageUnitInput.value = defaultAgeUnit(instrumentoInput.value);
+  }
+});
+ageUnitInput.addEventListener('change', () => { ageUnitInput.dataset.manual = 'true'; });
 assigneeInput.addEventListener('change', updateAssigneeHint);
 familyToggle.addEventListener('change', () => {
   showFamilyEditor(familyToggle.checked);

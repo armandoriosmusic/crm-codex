@@ -5,6 +5,7 @@ function createFamiliaresStore(db, instrumentos, niveles) {
       lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
       nombre TEXT NOT NULL,
       edad INTEGER,
+      edad_unidad TEXT NOT NULL DEFAULT 'años',
       instrumento TEXT,
       nivel TEXT,
       creado_en TEXT NOT NULL,
@@ -17,17 +18,20 @@ function createFamiliaresStore(db, instrumentos, niveles) {
   if (!columns.some(({ name }) => name === 'nivel')) {
     db.exec('ALTER TABLE lead_familiares ADD COLUMN nivel TEXT');
   }
+  if (!columns.some(({ name }) => name === 'edad_unidad')) {
+    db.exec("ALTER TABLE lead_familiares ADD COLUMN edad_unidad TEXT NOT NULL DEFAULT 'años'");
+  }
 
   const list = db.prepare(`
-    SELECT id, nombre, edad, instrumento, nivel FROM lead_familiares
+    SELECT id, nombre, edad, edad_unidad AS edadUnidad, instrumento, nivel FROM lead_familiares
     WHERE lead_id = ? AND retirado_en IS NULL ORDER BY id
   `);
   const insert = db.prepare(`
-    INSERT INTO lead_familiares (lead_id, nombre, edad, instrumento, nivel, creado_en, actualizado_en)
-    VALUES (@leadId, @nombre, @edad, @instrumento, @nivel, @ahora, @ahora)
+    INSERT INTO lead_familiares (lead_id, nombre, edad, edad_unidad, instrumento, nivel, creado_en, actualizado_en)
+    VALUES (@leadId, @nombre, @edad, @edadUnidad, @instrumento, @nivel, @ahora, @ahora)
   `);
   const update = db.prepare(`
-    UPDATE lead_familiares SET nombre = @nombre, edad = @edad,
+    UPDATE lead_familiares SET nombre = @nombre, edad = @edad, edad_unidad = @edadUnidad,
       instrumento = @instrumento, nivel = @nivel, actualizado_en = @ahora
     WHERE lead_id = @leadId AND id = @id
   `);
@@ -48,6 +52,9 @@ function createFamiliaresStore(db, instrumentos, niveles) {
       if (familiar.edad != null && (!Number.isSafeInteger(familiar.edad) || familiar.edad < 0)) {
         return `${label}: la edad debe ser un número entero igual o mayor que 0.`;
       }
+      if (familiar.edadUnidad !== undefined && !['años', 'meses'].includes(familiar.edadUnidad)) {
+        return `${label}: la edad debe indicarse en años o meses.`;
+      }
       if (familiar.instrumento != null && familiar.instrumento !== '' && !instrumentos.includes(familiar.instrumento)) {
         return `${label}: selecciona un instrumento de la lista.`;
       }
@@ -66,10 +73,11 @@ function createFamiliaresStore(db, instrumentos, niveles) {
     if (familiares === undefined) return;
     const previous = new Map(list.all(leadId).map((entry) => [entry.id, entry]));
     const ahora = new Date().toISOString();
-    for (const { id, nombre, edad, instrumento, nivel } of familiares) {
+    for (const { id, nombre, edad, edadUnidad, instrumento, nivel } of familiares) {
       const original = previous.get(id);
       const values = {
         id, leadId, nombre: nombre.trim(), edad: edad ?? null, instrumento: instrumento || null,
+        edadUnidad: edadUnidad ?? original?.edadUnidad ?? 'años',
         nivel: nivel === undefined ? original?.nivel ?? null : nivel || null,
         ahora,
       };
@@ -77,6 +85,7 @@ function createFamiliaresStore(db, instrumentos, niveles) {
         insert.run(values);
       } else {
         if (original.nombre !== values.nombre || original.edad !== values.edad
+          || original.edadUnidad !== values.edadUnidad
           || original.instrumento !== values.instrumento || original.nivel !== values.nivel) {
           update.run(values);
         }

@@ -13,8 +13,8 @@ test('vincula, edita y retira familiares sin mezclar ni alterar los leads existe
     const store = createFamiliaresStore(db, ['Piano', 'Guitarra'], ['Iniciación', 'Intermedio', 'Avanzado']);
     assert.deepEqual(store.list(1), []);
     const initial = [
-      { nombre: 'Ana', edad: 8, instrumento: 'Piano', nivel: 'Iniciación' },
-      { nombre: 'Luis', edad: 11, instrumento: 'Guitarra', nivel: null },
+      { nombre: 'Ana', edad: 8, edadUnidad: 'meses', instrumento: 'Piano', nivel: 'Iniciación' },
+      { nombre: 'Luis', edad: 11, edadUnidad: 'años', instrumento: 'Guitarra', nivel: null },
     ];
     assert.equal(store.validate(initial), null);
     const save = db.transaction(store.save);
@@ -25,6 +25,7 @@ test('vincula, edita y retira familiares sin mezclar ni alterar los leads existe
     assert.notEqual(store.list(2)[0].id, ana.id);
     assert.match(store.validate([ana], 2), /no está disponible/);
     assert.match(store.validate([{ ...ana, edad: -1 }], 1), /edad/);
+    assert.match(store.validate([{ ...ana, edadUnidad: 'semanas' }], 1), /años o meses/);
     assert.match(store.validate([{ ...ana, instrumento: 'Inválido' }], 1), /instrumento/);
     assert.match(store.validate([{ ...ana, nivel: 'Inválido' }], 1), /nivel/);
     assert.match(store.validate([ana, ana], 1), /no está disponible/);
@@ -33,7 +34,7 @@ test('vincula, edita y retira familiares sin mezclar ni alterar los leads existe
     assert.equal(store.validate(edited, 1), null);
     save(1, edited);
     save(1, undefined);
-    save(1, [{ ...edited[0], nivel: undefined }]);
+    save(1, [{ ...edited[0], nivel: undefined, edadUnidad: undefined }]);
     assert.deepEqual(store.list(1), edited);
     save(1, [{ ...edited[0], nivel: null }]);
     assert.equal(store.list(1)[0].nivel, null);
@@ -64,7 +65,7 @@ test('añade el nivel a una base anterior y conserva los familiares activos y re
     `);
     const makeStore = () => createFamiliaresStore(db, ['Piano'], ['Iniciación']);
     const store = makeStore();
-    assert.deepEqual(store.list(1), [{ id: 7, nombre: 'Ana', edad: 8, instrumento: 'Piano', nivel: null }]);
+    assert.deepEqual(store.list(1), [{ id: 7, nombre: 'Ana', edad: 8, edadUnidad: 'años', instrumento: 'Piano', nivel: null }]);
     assert.equal(db.prepare('SELECT retirado_en FROM lead_familiares WHERE id = 8').pluck().get(), '2026-11-21');
     db.transaction(store.save)(1, [{ ...store.list(1)[0], nivel: 'Iniciación' }]);
     assert.equal(makeStore().list(1)[0].nivel, 'Iniciación');

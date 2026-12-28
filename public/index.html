@@ -105,10 +105,16 @@
                   <span>Nombre</span>
                   <input name="familiarNombre" type="text" maxlength="120">
                 </label>
-                <label class="field">
-                  <span>Edad (años)</span>
-                  <input name="familiarEdad" type="number" min="0" step="1">
-                </label>
+                <div class="field">
+                  <span>Edad</span>
+                  <div class="age-input-group">
+                    <input name="familiarEdad" type="number" min="0" step="1" aria-label="Edad del familiar">
+                    <select name="familiarEdadUnidad" aria-label="Unidad de edad del familiar">
+                      <option value="años">Años</option>
+                      <option value="meses">Meses</option>
+                    </select>
+                  </div>
+                </div>
                 <label class="field">
                   <span>Instrumento de interés</span>
                   <select name="familiarInstrumento"><option value="">Sin concretar</option></select>
@@ -137,10 +143,16 @@
               <span>Email <span class="required">*</span></span>
               <input id="email" name="email" type="email" placeholder="nombre@ejemplo.com" autocomplete="email" required>
             </label>
-            <label class="field">
-              <span>Edad</span>
-              <input id="edad" name="edad" type="number" min="0" step="1" placeholder="Edad">
-            </label>
+            <div class="field">
+              <label for="edad">Edad</label>
+              <div class="age-input-group">
+                <input id="edad" name="edad" type="number" min="0" step="1" placeholder="Edad">
+                <select id="edadUnidad" name="edadUnidad" aria-label="Unidad de edad del lead">
+                  <option value="años">Años</option>
+                  <option value="meses">Meses</option>
+                </select>
+              </div>
+            </div>
             <label class="field field-wide">
               <span>Historial de contacto</span>
               <textarea id="conversacion" name="conversacion" rows="2" placeholder="Una gestión por línea, con fecha si es posible"></textarea>
