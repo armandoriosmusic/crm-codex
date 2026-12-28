@@ -3,6 +3,7 @@
 ## 2026-12-28
 
 - Selector de **Meses / Años** en la edad del lead y de cada familiar. Las fichas nuevas de **Música para bebés** proponen meses, y al editar se conserva la unidad guardada. El listado y el CSV muestran las edades en meses.
+- Añadidas las plantillas de **Canto** para email, WhatsApp y guion de llamada, con remitente automático y fecha, hora e importe de la prueba editables. La actividad también está disponible en **No contestó a la llamada**.
 
 ## 2026-12-20
 

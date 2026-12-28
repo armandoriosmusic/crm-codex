@@ -96,6 +96,52 @@ CERRAR
       },
     },
   },
+  canto: {
+    activity: 'las clases de Canto',
+    title: 'Canto',
+    channels: {
+      email: {
+        subject: 'Info Canto - El Cañaveral',
+        body: `Hola [Nombre],
+
+Soy [Remitente], de la escuela Música de los Ríos en El Cañaveral. Gracias por ponerte en contacto a través del formulario de nuestra web para pedir información sobre las clases de canto.
+
+¿Has cantado antes o te gustaría empezar desde cero? Si hay algún estilo o una canción que te haga ilusión cantar, cuéntame. Así podemos orientar la primera clase a lo que te gustaría trabajar.
+
+En clase puedes aprender a respirar mejor al cantar, trabajar la afinación y ganar confianza con tu voz mientras practicas con canciones que te gusten.
+
+Te propongo venir a una clase de prueba el [día y fecha] a las [hora]. La prueba cuesta [importe] €. Si decides inscribirte, ese importe se descontará del pago de la matrícula.
+
+¿Me confirmas si puedes venir a esa sesión para reservarte una plaza?
+
+Un saludo,
+[Remitente]`,
+      },
+      whatsapp: {
+        body: `Hola, [Nombre]. Soy [Remitente], de Música de los Ríos en El Cañaveral. Gracias por escribirnos por las clases de canto 😊
+
+¿Has cantado antes o quieres empezar desde cero? ¿Hay alguna canción que te haga ilusión cantar?
+
+Te propongo una clase de prueba el [día y fecha] a las [hora]. Cuesta [importe] € y, si te inscribes, te descontamos ese importe del pago de la matrícula. ¿Te reservo una plaza para esa sesión?`,
+      },
+      llamada: {
+        body: `ABRIR LA LLAMADA
+Hola, [Nombre], soy [Remitente], de Música de los Ríos en El Cañaveral. Te llamo por la consulta que nos enviaste sobre las clases de canto. ¿Te viene bien hablar un par de minutos?
+
+CONOCER SU OBJETIVO
+¿La clase sería para ti o para otra persona? ¿Has cantado antes? ¿Qué te gustaría conseguir con las clases? ¿Hay algún estilo o alguna canción que te haga ilusión cantar?
+
+EXPLICAR LA CLASE
+Comenta que en clase se puede trabajar la respiración, la afinación y la confianza con la voz a través de canciones que le gusten.
+
+PROPONER LA PRUEBA
+Te propongo venir el [día y fecha] a las [hora] a una clase de prueba. Cuesta [importe] € y, si decides inscribirte, te descontamos ese importe del pago de la matrícula.
+
+CERRAR
+¿Me confirmas si puedes venir a esa sesión para reservarte una plaza? Si necesita pensarlo, aclara sus dudas y acordad cuándo os dará una respuesta.`,
+      },
+    },
+  },
   movimiento: {
     activity: 'Música y Movimiento (3–4 años)',
     title: 'Música y Movimiento · 3–4 años',
